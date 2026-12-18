@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" data-pptx-page-role="content" lang="zh-CN" width="1280" height="720" viewBox="0 0 1280 720" font-family="Arial, Microsoft YaHei" font-size="18">
+<g id="title" data-pptx-bounds="32 20 1216 100"><text x="36" y="76" fill="#C7000B" font-size="32">示意数据中 B 是 A 的两倍</text></g>
+<g id="metrics" data-pptx-bounds="40 140 560 420" data-pptx-replace-with="chart" data-pptx-fallback-sha256="99574dfdd3f45beadec7bb2ee76a255e070d056498b21081950cf8b6e00524b5">
+<metadata type="application/json">{"x":48,"y":142,"width":540,"height":410,"type":"column","categories":["A","B"],"series":[{"name":"test","values":[10,20],"color":"595757"}],"gap_width":150,"axes":{"value":{"minimum":0,"maximum":20}}}</metadata>
+<!-- chart-plot-area: object=metrics | 100,180,500,480 -->
+<rect x="160" y="330" width="80" height="150" fill="#595757"/>
+<rect x="360" y="180" width="80" height="300" fill="#595757"/>
+<text x="200" y="510" fill="#231815">A</text><text x="400" y="510" fill="#231815">B</text>
+</g>
+<g id="architecture" data-pptx-bounds="640 140 570 420">
+<rect x="650" y="177" width="550" height="110" fill="#DCDDDD"/>
+<text x="686" y="240" fill="#231815">计算层</text>
+<path d="M925 287V370 M916 360L925 370L934 360" fill="none" stroke="#595757" stroke-width="3"/>
+<rect x="650" y="370" width="550" height="110" fill="#DCDDDD"/>
+<text x="686" y="430" fill="#231815">存储层</text>
+</g>
+</svg>

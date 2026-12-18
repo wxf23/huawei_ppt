@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" lang="zh-CN" font-family="Microsoft YaHei">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#C7000B" stroke-width="2.5" /></marker>
+  </defs>
+  <g id="title" data-pptx-bounds="32 24 1216 46" fill="#C7000B">
+    <rect x="32" y="28" width="4" height="32" />
+    <text x="48" y="58" font-size="34" font-weight="bold">复用已验证构建产物可将发布验证等待从 45 分钟压到 12 分钟</text>
+  </g>
+  <g id="summary" data-pptx-bounds="32 74 1216 86">
+    <rect x="32" y="74" width="1216" height="86" fill="#DCDDDD" fill-opacity="0.32" />
+    <rect x="32" y="74" width="4" height="86" fill="#C7000B" />
+    <text x="48" y="96" font-size="15" fill="#231815">每次发布都重复构建与初始化，平均等待 45 分钟；复用已验证产物后，同一版本的差异验证缩短到 12 分钟。</text>
+    <text x="48" y="122" font-size="16" fill="#231815">先复用已验证产物，再扩展差异验证。红标=风险点。限定：受控测试，不代表所有环境。</text>
+  </g>
+  <g id="flow" data-pptx-bounds="32 168 1216 452">
+    <rect x="32" y="168" width="1216" height="452" fill="#DCDDDD" fill-opacity="0.22" />
+    <rect x="32" y="168" width="1216" height="2" fill="#C7000B" />
+    <text x="44" y="200" font-size="16" font-weight="bold" fill="#231815">差异验证流程</text>
+    <g id="node-cache">
+      <rect x="80" y="260" width="300" height="100" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+      <text x="96" y="292" font-size="16" font-weight="bold" fill="#231815">缓存产物</text>
+      <text x="96" y="320" font-size="14" fill="#595757">一次构建，多次复用</text>
+    </g>
+    <g id="node-diff">
+      <rect x="490" y="260" width="300" height="100" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+      <text x="506" y="292" font-size="16" font-weight="bold" fill="#231815">差异验证</text>
+      <text x="506" y="320" font-size="14" fill="#595757">只验证变化部分</text>
+    </g>
+    <g id="node-promote">
+      <rect x="900" y="260" width="300" height="100" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+      <text x="916" y="292" font-size="16" font-weight="bold" fill="#231815">按需推广</text>
+      <text x="916" y="320" font-size="14" fill="#595757">复用已验证版本</text>
+    </g>
+    <line x1="381" y1="310" x2="489" y2="310" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+    <line x1="791" y1="310" x2="899" y2="310" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+  </g>
+  <g id="source" data-pptx-bounds="77 638 986 18">
+    <text x="77" y="650" font-size="13.5" fill="#595757"><tspan font-weight="bold" fill="#C7000B">来源：</tspan>示例材料。限定：受控测试，不代表所有环境。</text>
+  </g>
+</svg>

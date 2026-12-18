@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+hw-pptx-demo/
+_render/
+*.pptx
+*.pdf
+!templates/huawei_master.pptx
+!references/华为ICT学院-视觉识别规范手册20241105.pdf

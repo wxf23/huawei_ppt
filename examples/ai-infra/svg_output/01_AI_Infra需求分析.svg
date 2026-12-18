@@ -1,0 +1,193 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" data-pptx-page-role="content" lang="zh-CN" font-family="Microsoft YaHei">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#C7000B" stroke-width="2.5" /></marker>
+    <marker id="arrow-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="#595757" stroke-width="2.5" /></marker>
+  </defs>
+
+  <g id="title" data-pptx-bounds="32 24 1216 46" fill="#C7000B">
+    <rect x="32" y="28" width="4" height="32" />
+    <text x="48" y="58" font-size="34" font-weight="bold">AI Infra开发需求分析<tspan font-size="16" font-weight="normal">：验证吞吐决定迭代速度</tspan></text>
+  </g>
+
+  <g id="summary" data-pptx-bounds="32 74 1216 52">
+    <rect x="32" y="74" width="1216" height="52" fill="#DCDDDD" fill-opacity="0.32" />
+    <rect x="32" y="74" width="4" height="52" fill="#C7000B" />
+    <text x="48" y="94" font-size="14" fill="#231815"><tspan font-weight="bold" fill="#C7000B">需求定义：</tspan>保留长驻 GPU 状态，只更新受影响逻辑，并在秒级完成验证、回滚与冷启动复核；否则 60%~95% 的墙钟时间仍耗在等待 GPU 测试。</text>
+    <text x="48" y="113" font-size="14" fill="#231815"><tspan font-weight="bold" fill="#C7000B">行动优先级：</tspan>先做状态复用 + 局部更新 + 可信验证，再扩展到多 Agent Swarm；一级 KPI：GPU 实验生产率 = 有效且通过验证的实验数 ÷ GPU 消耗小时数。</text>
+  </g>
+
+  <g id="traditional-flow" data-pptx-bounds="32 132 760 96">
+    <text x="32" y="145" font-size="16" font-weight="bold" fill="#231815">传统开发流程<tspan font-size="14" font-weight="normal" fill="#595757">｜人工串行，重启驱动</tspan></text>
+    <text x="792" y="145" font-size="14" font-weight="bold" fill="#C7000B" text-anchor="end">每改一次重启一次｜262~932s</text>
+    <rect x="32" y="152" width="760" height="72" fill="#DCDDDD" fill-opacity="0.22" />
+    <g id="trad-step-human">
+    <rect x="44.00" y="160" width="158.96" height="54" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="52.00" y="179" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">人工定位</text>
+    <text x="52.00" y="197" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">Profiler·日志·经验</text>
+    </g>
+    <g id="trad-step-code">
+    <rect x="223.53" y="160" width="207.95" height="54" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="231.53" y="179" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">改代码 + 编译</text>
+    <text x="231.53" y="197" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">Python/C++/CUDA/Triton</text>
+    </g>
+    <g id="trad-step-restart" fill="#C7000B">
+    <rect x="452.04" y="160" width="121.28" height="54" rx="2" fill-opacity="0.08" stroke="#C7000B" stroke-width="1" />
+    <text x="460.04" y="179" font-size="16" font-weight="bold" text-anchor="start">重启 + 初始化</text>
+    <text x="460.04" y="197" font-size="15" font-weight="normal" text-anchor="start">262~932s / 轮</text>
+    </g>
+    <g id="trad-step-bench">
+    <rect x="593.89" y="160" width="170.11" height="54" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="601.89" y="179" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">测试 / 回滚</text>
+    <text x="601.89" y="197" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">Benchmark→人工判读</text>
+    </g>
+    <line x1="203.96" y1="187" x2="222.53" y2="187" stroke="#595757" stroke-width="1" marker-end="url(#arrow-gray)" />
+    <line x1="432.48" y1="187" x2="451.04" y2="187" stroke="#595757" stroke-width="1" marker-end="url(#arrow-gray)" />
+    <line x1="574.32" y1="187" x2="592.89" y2="187" stroke="#595757" stroke-width="1" marker-end="url(#arrow-gray)" />
+  </g>
+
+  <g id="agent-flow" data-pptx-bounds="32 230 760 400">
+    <text x="32" y="244" font-size="16" font-weight="bold" fill="#231815">AI Agent Coding 开发流程</text>
+    <text x="792" y="244" font-size="14" font-weight="bold" fill="#C7000B" text-anchor="end">热更新 1.00~5.55s · 95 次/4h（平均 2.5min/次）· 0 重启</text>
+    <text x="32" y="260" font-size="14" fill="#595757">（RSIPod 通用实验运行时 / RSInfer 原生推理引擎；红标=右侧痛点①–⑤）</text>
+    <rect x="32" y="270" width="760" height="360" fill="#DCDDDD" fill-opacity="0.22" />
+    <rect x="32" y="270" width="760" height="2" fill="#C7000B" />
+    <text x="44" y="292" font-size="15" font-weight="bold" fill="#231815">A 接入与沙箱</text>
+    <g id="agent-prep-source">
+    <rect x="44.00" y="300" width="216.43" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="60.00" y="320" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">现有系统接入</text>
+    <text x="60.00" y="338" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">vLLM/SGLang/Megatron</text>
+    <text x="60.00" y="355" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">veRL/FastVideo/Miles</text>
+    </g>
+    <g id="agent-prep-toolsmith">
+    <rect x="293.05" y="300" width="192.67" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="309.05" y="320" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">Toolsmith 构建</text>
+    <text x="309.05" y="338" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">Mine→Build→Verify</text>
+    <text x="309.05" y="355" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">更新边界 + 正确性基线</text>
+    </g>
+    <g id="agent-prep-sandbox">
+    <rect x="518.35" y="300" width="260.73" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="534.35" y="320" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">Live-editable Sandbox</text>
+    <text x="534.35" y="338" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">install/check/reset/uninstall</text>
+    <text x="534.35" y="355" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">Warm GPU 状态常驻</text>
+    </g>
+    <line x1="261.43" y1="332" x2="292.05" y2="332" stroke="#595757" stroke-width="1" marker-end="url(#arrow-gray)" />
+    <line x1="486.72" y1="332" x2="517.35" y2="332" stroke="#595757" stroke-width="1" marker-end="url(#arrow-gray)" />
+    <text x="396" y="476" font-size="15" font-weight="bold" fill="#231815" text-anchor="middle">B 在线迭代循环</text>
+    <g id="agent-loop-3">
+    <rect x="44.00" y="392" width="210.31" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="56.00" y="412" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">Transactional Commit</text>
+    <text x="56.00" y="430" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">共同执行边界；多卡一致</text>
+    <text x="56.00" y="447" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">4 卡 2.33~5.55s</text>
+    </g>
+    <g id="agent-loop-2">
+    <rect x="279.86" y="392" width="244.03" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="291.86" y="412" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">ChangeSet → 最小更新</text>
+    <text x="291.86" y="430" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">代码→Logic/地址/Graph</text>
+    <text x="291.86" y="447" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">install；增量编译 1.00~2.22s</text>
+    </g>
+    <g id="agent-loop-1">
+    <rect x="549.43" y="392" width="198.57" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="561.43" y="412" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">Agent 诊断/候选</text>
+    <text x="561.43" y="430" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">Profiler/日志/状态</text>
+    <text x="561.43" y="447" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">生成多个候选 Patch</text>
+    </g>
+    <g id="agent-loop-4">
+    <rect x="44.00" y="482" width="210.31" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="56.00" y="502" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">check 定向验证</text>
+    <text x="56.00" y="520" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">路径/数值/吞吐/时延</text>
+    <text x="56.00" y="537" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">Warm 状态内定向执行</text>
+    <circle cx="241.31" cy="496" r="10" fill="#C7000B" />
+    <text x="241.31" y="501" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+    </g>
+    <g id="agent-loop-5">
+    <rect x="279.86" y="482" width="244.03" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="291.86" y="502" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">accept / rollback</text>
+    <text x="291.86" y="520" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">通过→记录；失败→reset</text>
+    <text x="291.86" y="537" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">uninstall 补丁，清残留</text>
+    <circle cx="510.88" cy="496" r="10" fill="#C7000B" />
+    <text x="510.88" y="501" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+    </g>
+    <g id="agent-loop-6">
+    <rect x="549.43" y="482" width="198.57" height="64" rx="2" fill="#FFFFFF" stroke="#9FA0A0" stroke-width="1" />
+    <text x="561.43" y="502" font-size="16" font-weight="bold" fill="#231815" text-anchor="start">冷启动复核</text>
+    <text x="561.43" y="520" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">全新实例复测；唯一身份</text>
+    <text x="561.43" y="537" font-size="15" font-weight="normal" fill="#595757" text-anchor="start">Canonical；通过→下一轮</text>
+    <circle cx="735.00" cy="496" r="10" fill="#C7000B" />
+    <text x="735.00" y="501" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+    </g>
+    <line x1="548.43" y1="424" x2="524.88" y2="424" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+    <line x1="278.86" y1="424" x2="255.31" y2="424" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+    <line x1="149.15" y1="456" x2="149.15" y2="480" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+    <line x1="255.31" y1="514" x2="278.86" y2="514" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+    <line x1="524.88" y1="514" x2="548.43" y2="514" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+    <line x1="648.72" y1="364" x2="648.72" y2="390" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+    <path d="M 748.00 514 H 752 Q 760 514 760 506 V 432 Q 760 424 752 424 H 750" fill="none" stroke="#C7000B" stroke-width="1" marker-end="url(#arrow-red)" />
+    <line x1="44" y1="558" x2="780" y2="558" stroke="#9FA0A0" stroke-width="1" />
+    <circle cx="54" cy="570" r="10" fill="#C7000B" />
+    <text x="54" y="575" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+    <text x="68" y="576" font-size="13.5" fill="#595757"><tspan font-weight="bold" fill="#231815">长驻 GPU 状态：</tspan>475.2 GiB 权重 · KV/GDN/SWA · CUDA Graph · NCCL/HCCL；跨 95 次更新保留</text>
+    <circle cx="54" cy="588" r="10" fill="#C7000B" />
+    <text x="54" y="593" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+    <text x="68" y="594" font-size="13.5" fill="#595757"><tspan font-weight="bold" fill="#231815">C Agent Swarm：</tspan>共享权重/基础状态 · 独立实验状态 · 节点级隔离配额；规模化前仍待解</text>
+    <text x="44" y="612" font-size="13.5" fill="#595757"><tspan font-weight="bold" fill="#C7000B">验证：</tspan>RSIPod vLLM 228s→2.4s（95×） / Megatron 116× / FastVideo 73-85×；RSInfer 1.00~5.55s</text>
+  </g>
+
+  <g id="pains" data-pptx-bounds="806 132 442 498">
+    <line x1="806" y1="132" x2="806" y2="630" stroke="#DCDDDD" stroke-width="1" />
+    <text x="818" y="145" font-size="16" font-weight="bold" fill="#231815">传统 AI Infra 的 5 个业务痛点</text>
+    <line x1="818" y1="151" x2="1248" y2="151" stroke="#C7000B" stroke-width="2" />
+    <g id="pain-1">
+      <circle cx="832" cy="173" r="11" fill="#C7000B" />
+      <text x="832" y="178" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+      <text x="846" y="173" font-size="14" font-weight="bold" fill="#231815">实验等待</text>
+      <text x="846" y="190" font-size="14" fill="#231815">Agent <tspan font-weight="bold" fill="#C7000B">60%~95%</tspan> 墙钟在等 GPU 测试</text>
+      <text x="846" y="206" font-size="14" fill="#231815">4h 有效工作被拉长到 <tspan font-weight="bold" fill="#C7000B">10.9~15.2h</tspan></text>
+      <text x="846" y="222" font-size="14" fill="#231815">按总时长推算：有效工作占比 <tspan font-weight="bold" fill="#C7000B">26%~37%</tspan></text>
+      <text x="846" y="238" font-size="14" fill="#595757">代码生成越快，验证瓶颈越突出</text>
+      <line x1="818" y1="246" x2="1248" y2="246" stroke="#DCDDDD" stroke-width="1" />
+    </g>
+    <g id="pain-2">
+      <circle cx="832" cy="269" r="11" fill="#C7000B" />
+      <text x="832" y="274" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+      <text x="846" y="269" font-size="14" font-weight="bold" fill="#231815">重复初始化</text>
+      <text x="846" y="286" font-size="14" fill="#231815">4 卡 DeepSeek-V4.1</text>
+      <text x="846" y="302" font-size="14" fill="#231815"><tspan font-weight="bold" fill="#C7000B">262s Warm / 932s Cold+JIT</tspan></text>
+      <text x="846" y="318" font-size="14" fill="#231815">95 次修改：<tspan font-weight="bold" fill="#C7000B">6.9~11.2h</tspan></text>
+      <text x="846" y="334" font-size="14" fill="#595757">权重/KV/Graph/NCCL 反复初始化</text>
+      <line x1="818" y1="342" x2="1248" y2="342" stroke="#DCDDDD" stroke-width="1" />
+    </g>
+    <g id="pain-3">
+      <circle cx="832" cy="365" r="11" fill="#C7000B" />
+      <text x="832" y="370" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+      <text x="846" y="365" font-size="14" font-weight="bold" fill="#231815">失败与回滚</text>
+      <text x="846" y="382" font-size="14" fill="#231815">4h 自主优化发生 <tspan font-weight="bold" fill="#C7000B">5 次回滚</tspan></text>
+      <text x="846" y="398" font-size="14" fill="#231815">单卡十多个退化 / Bug Kernel</text>
+      <text x="846" y="414" font-size="14" fill="#231815">失败后冷启动，恢复成本再叠加</text>
+      <text x="846" y="430" font-size="14" fill="#595757">无回滚，失败实验会污染后续状态</text>
+      <line x1="818" y1="438" x2="1248" y2="438" stroke="#DCDDDD" stroke-width="1" />
+    </g>
+    <g id="pain-4">
+      <circle cx="832" cy="461" r="11" fill="#C7000B" />
+      <text x="832" y="466" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+      <text x="846" y="461" font-size="14" font-weight="bold" fill="#231815">结果不可信</text>
+      <text x="846" y="478" font-size="14" fill="#231815">旧 CUDA Graph 可静默执行旧 Kernel</text>
+      <text x="846" y="494" font-size="14" fill="#231815">悬空显存/错误地址可能不报 CUDA 错误</text>
+      <text x="846" y="510" font-size="14" fill="#231815">拦截 <tspan font-weight="bold" fill="#C7000B">12 个静默损坏 Kernel</tspan>；</text>
+      <text x="846" y="526" font-size="14" fill="#595757">630+ 自动化测试</text>
+      <line x1="818" y1="534" x2="1248" y2="534" stroke="#DCDDDD" stroke-width="1" />
+    </g>
+    <g id="pain-5">
+      <circle cx="832" cy="557" r="11" fill="#C7000B" />
+      <text x="832" y="562" font-size="14" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+      <text x="846" y="557" font-size="14" font-weight="bold" fill="#231815">并行实验</text>
+      <text x="846" y="574" font-size="14" fill="#231815">N 个 Agent 各加载一份权重</text>
+      <text x="846" y="590" font-size="14" fill="#231815">DeepSeek-V4.1 权重 <tspan font-weight="bold" fill="#C7000B">475.2 GiB</tspan>（4 卡）</text>
+      <text x="846" y="606" font-size="14" fill="#231815">权重/显存 N 倍复制，实验互相污染</text>
+      <text x="846" y="622" font-size="14" fill="#595757">共享一份权重是扩展前提</text>
+    </g>
+  </g>
+
+  <g id="source" data-pptx-bounds="77 638 986 18">
+    <text x="77" y="650" font-size="13.5" fill="#595757"><tspan font-weight="bold" fill="#C7000B">来源：</tspan>RSIPod@UCSD / RSInfer（HKUST、阿里）公开资料。限定：<tspan font-weight="bold" fill="#C7000B">特定测试环境、非普遍收益</tspan>；热更新通常需引擎空闲，微内核/部分GPU故障仍需重启。</text>
+  </g>
+</svg>
