@@ -112,6 +112,33 @@ def inspect_svg_font_sizes(svg, page):
     visit(svg, "16")
 
 
+def inspect_zone_clearance(svg, page):
+    """Keep the source zone visibly separated from the flow and text columns."""
+    groups = {}
+    for group in svg.findall("{*}g"):
+        raw = group.get("data-pptx-bounds")
+        gid = group.get("id")
+        if not raw or not gid:
+            continue
+        parts = raw.split()
+        require(len(parts) == 4, f"P{page} {gid} 的 data-pptx-bounds 需要四个数字")
+        groups[gid] = tuple(float(part) for part in parts)
+    source = groups.get("source")
+    if source is None:
+        return
+    sx, sy, sw, _ = source
+    sx2 = sx + sw
+    above = []
+    for gid, (x, y, width, height) in groups.items():
+        if gid != "source" and x < sx2 and sx < x + width:
+            above.append((gid, y + height))
+    if not above:
+        return
+    bottom = max(bottom for _, bottom in above)
+    require(sy - bottom >= 8,
+            f"P{page} 来源区与上方内容区仅 {sy - bottom:.1f}px，至少留 8px；请移动流程/来源边界")
+
+
 def inspect_pptx_font_sizes(slide, page):
     """Require every non-empty native text run in the delivered slide to be at least 10pt."""
     minimum = MIN_FONT_PT * 100
@@ -133,6 +160,7 @@ def inspect_svg(path, page, phrases):
     groups = {g.get("id") for g in svg.findall("{*}g") if len(g)}
     absent = set(page["required_components"]) - groups
     require(not absent, f"{path.name} 缺少组件 {absent}")
+    inspect_zone_clearance(svg, page["slide"])
     for el in svg.iter():
         for key in ("fill", "stroke"):
             value = el.get(key, "none")

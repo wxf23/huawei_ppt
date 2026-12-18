@@ -108,6 +108,20 @@ class Delivery(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "过期"):
                 build(work, "export")
 
+    def test_source_zone_clearance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            shutil.copy(self.fixture / "outline.json", work)
+            shutil.copytree(self.fixture / "svg_output", work / "svg_output")
+            build(work, "lock")
+            svg = next((work / "svg_output").glob("*.svg"))
+            svg.write_text(svg.read_text().replace(
+                'data-pptx-bounds="32 168 1216 452"',
+                'data-pptx-bounds="32 168 1216 467"',
+            ))
+            with self.assertRaisesRegex(ValueError, "来源区"):
+                build(work, "export")
+
     def test_examples_lock(self):
         for outline in sorted((ROOT / "examples").glob("*/outline.json")):
             with tempfile.TemporaryDirectory() as tmp:
